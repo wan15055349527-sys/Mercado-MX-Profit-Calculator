@@ -4,9 +4,9 @@
 
 ## Windows 安装
 
-从 GitHub Releases 下载 `Mercado-MX-Profit-Calculator-Setup-1.0.0.exe`，运行安装程序；也可以直接打开 `index.html` 使用。Windows 版本不需要联网或单独安装 Node.js。
+从 GitHub Releases 下载 `Mercado-MX-Profit-Calculator-Setup-1.1.0.exe`，运行安装程序；也可以直接打开 `index.html` 使用。Windows 版本不需要联网或单独安装 Node.js。
 
-先选中数字输入框，再用屏幕数字键盘输入，也可以直接使用电脑键盘。“填入示例”仅用于演示，并非实时汇率和官方报价。
+直接在输入框中填写数字，结果会自动更新。“填入示例”仅用于演示，并非实时汇率和官方报价。
 
 尾程输入卖家实际承担的美元费用，不会自动引用工作台运费表。佣金、税费、汇率和物流费用请按实际业务填写。
 
