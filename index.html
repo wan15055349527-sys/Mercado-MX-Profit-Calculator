@@ -1,0 +1,271 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>美客多墨西哥利润计算器</title><style>
+:root{font-family: "Microsoft YaHei",system-ui,sans-serif;color:#172c31;background:#f3f6f3}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1200px;margin:auto;padding:42px 24px 70px}header{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:30px}.tag{font-size:12px;letter-spacing:.16em;color:#16816d;font-weight:800}h1{font-size:34px;margin:9px 0}header p,.muted{color:#72827f;font-size:14px;line-height:1.6;margin:0}button{border:1px solid #cadbd5;background:white;color:#176755;border-radius:10px;padding:11px 16px;cursor:pointer;font-weight:700}button:hover{background:#e9f5ef}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}.card{background:white;border:1px solid #e2eae5;border-radius:18px;padding:24px;box-shadow:0 8px 25px #1c453909;margin-bottom:18px}.section-title{display:flex;gap:12px;align-items:center;margin:0 0 18px;font-size:17px}.num{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#e9f6ef;color:#178665;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}label{display:block;font-size:13px;color:#506760;font-weight:600}input,select{display:block;width:100%;margin-top:7px;border:1px solid #dbe5df;border-radius:9px;padding:11px;background:#fbfdfb;color:#1b3530;font-size:15px;outline:none}input:focus,select:focus{border-color:#2a9d79;box-shadow:0 0 0 3px #dcf4e8}.note{font-size:12px;color:#7a8b85;line-height:1.7;margin:14px 0 0}.results{position:sticky;top:20px}.hero{background:#123d35;color:white;border:0}.hero .muted{color:#b6d2c8}.profit{font-size:36px;font-weight:800;margin:8px 0}.bad{color:#ffb9a6}.compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mode{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:16px}.mode small{color:#acd0c0}.mode strong{display:block;font-size:23px;margin:8px 0}.mode span{font-size:13px;color:#c0d8ce}.rows{display:grid;gap:0}.row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #edf2ee;color:#647871;font-size:14px}.row strong{color:#263e37}.row:last-child{border:0}.prices{display:grid;grid-template-columns:1fr 1fr;gap:12px}.price{background:#f3f8f4;padding:14px;border-radius:11px}.price span{font-size:12px;color:#6e8177}.price strong{display:block;margin-top:7px}.status{font-size:13px;color:#987044;background:#fff8e9;padding:12px;border-radius:9px;line-height:1.6;margin-top:14px}.foot{margin-top:16px;font-size:12px;color:#80918b;line-height:1.8}@media(max-width:760px){.wrap{padding:25px 15px}.layout{grid-template-columns:1fr}.results{position:static}header{align-items:start;flex-direction:column}h1{font-size:27px}.grid.four{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main class="wrap"><header><div><div class="tag">MERCADO LIBRE · MÉXICO</div><h1>利润计算器</h1><p>用工作台的计算口径，快速比较海运与空运的单件利润。</p></div><div><button id="sample">填入示例</button> <button id="clear">清空</button></div></header><div class="layout"><div><section class="card"><h2 class="section-title"><span class="num">01</span> 商品与售价</h2><div class="grid" id="product"></div></section><section class="card"><h2 class="section-title"><span class="num">02</span> 物流与尾程</h2><div class="grid four" id="dimensions"></div><div class="grid" style="margin-top:16px" id="shipping"></div><p class="note">尾程填写卖家实际承担金额；包邮或不包邮均可按实际报价填写。此版本不自动读取工作台运费表。</p></section><section class="card"><h2 class="section-title"><span class="num">03</span> 汇率与物流单价</h2><div class="grid" id="settings"></div><p class="note">汇率、费率和运费请按实际账户及报价填写；示例数值仅用于演示。</p></section></div><aside class="results"><section class="card hero"><div class="tag" style="color:#8edaba">PROFIT OVERVIEW</div><h2 style="margin:12px 0 5px">预计单件净利润</h2><p class="muted">同时比较两种头程运输方式</p><div class="compare" style="margin-top:20px"><div class="mode"><small>海运 SEA</small><strong id="seaProfit">—</strong><span id="seaMargin">利润率 —</span></div><div class="mode"><small>空运 AIR</small><strong id="airProfit">—</strong><span id="airMargin">利润率 —</span></div></div></section><section class="card"><h2 class="section-title">成本明细 <span class="muted">/ 每件 CNY</span></h2><div class="rows" id="breakdown"></div><div id="status" class="status"></div></section><section class="card"><h2 class="section-title">定价参考</h2><div class="grid"><label>目标净利润率 / %<input id="target" type="number" min="0" max="99.99" step="any" value="20"></label></div><div class="prices" style="margin-top:16px" id="prices"></div><p class="note">售价按 USD 0.01 向上取整。按当前填写的尾程金额计算，实际运费可能随售价变化。</p></section><p class="foot">净利润 = 销售收入 − 采购 − 头程 − 尾程 − 佣金 − 税费 − 广告。利润率 = 净利润 ÷ 销售收入。数据保存在当前浏览器本机。</p></aside></div></main><script>const estimatePaidTail=(()=>{const number = value => value !== null && value !== undefined && value !== '' && typeof value !== 'boolean' && Number.isFinite(Number(value)) && Number(value) >= 0 ? Number(value) : null;
+function estimatePaidTail(product, settings) {
+  const missing = [];
+  const weight = number(product.weight_g);
+  const dimensions = ['length_cm','width_cm','height_cm'].map(k=>number(product[k]));
+  const factor = number(settings.volume_factor);
+  if (!weight) missing.push('重量');
+  if (dimensions.some(n=>!n)) missing.push('长宽高');
+  if (!factor) missing.push('尾程体积重系数');
+  const volumeWeight = dimensions.every(n=>n>0) && factor>0 ? dimensions.reduce((a,b)=>a*b,1)/1000000*factor*1000 : null;
+  const billingWeight = weight>0 && volumeWeight!==null ? Math.ceil(Math.max(weight,volumeWeight)) : null;
+  const sale = number(product.sale_usd), exchange = number(settings.mxn_per_usd);
+  const saleMxn = sale!==null && exchange>0 ? sale*exchange : null;
+  if (saleMxn===null) missing.push('售价及 MXN 汇率');
+  const rule = billingWeight!==null && saleMxn!==null ? [...(settings.freight_rules||[])].filter(r=>number(r[0])!==null&&Number(r[0])<=billingWeight).sort((a,b)=>Number(a[0])-Number(b[0])).at(-1) : null;
+  const freightMxn = rule ? number(rule[saleMxn<299?2:saleMxn<=499?3:4]) : null;
+  if (billingWeight!==null && saleMxn!==null && freightMxn===null) missing.push('对应运费档位');
+  const share=number(settings.seller_share);
+  if (share===null||share>1) missing.push('卖家承担比例');
+  const freightUsd=freightMxn!==null&&exchange>0 ? Math.round(freightMxn/exchange*100)/100 : null;
+  const suggestedUsd=freightMxn!==null&&share!==null&&share<=1&&exchange>0 ? Math.round(freightMxn*share/exchange*100)/100 : null;
+  const manual=product.tail_fee_mode==='manual';
+  const manualUsd=number(product.paid_tail_usd);
+  const legacyMxn=number(product.paid_tail_mxn);
+  const adoptedUsd=manual ? manualUsd ?? (legacyMxn!==null&&exchange>0 ? legacyMxn/exchange : null) : suggestedUsd;
+  return {weight,volumeWeight,billingWeight,factor,weightBand:rule?String(rule[1]):null,priceBand:saleMxn===null?null:saleMxn<299?'售价 <299 MXN':saleMxn<=499?'售价 299–499 MXN':'售价 >499 MXN',freightMxn,freightUsd,suggestedUsd,adoptedUsd,source:manual?'manual':'auto',missing};
+}
+;return estimatePaidTail})();
+const calculateProduct=(()=>{
+const present = (value) => value !== null && value !== undefined && value !== "";
+
+function advertisingMetrics(campaigns = []) {
+  const valid = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+  const total = key => {
+    if (!campaigns.length || !campaigns.every(c => valid(c?.[key]))) return null;
+    const value = campaigns.reduce((sum, c) => sum + c[key], 0);
+    return valid(value) ? value : null;
+  };
+  const ratio = (a, b) => {
+    if (a === null || b === null || b === 0) return null;
+    const value = a / b;
+    return valid(value) ? value : null;
+  };
+  const sales = total('sales'), spend = total('spend');
+  return { sales, spend, roas:ratio(sales, spend), acos:ratio(spend, sales) };
+}
+
+const multiply = (...values) =>
+  values.every(present) ? values.reduce((result, value) => result * Number(value), 1) : null;
+const sum = (...values) =>
+  values.every(present) ? values.reduce((result, value) => result + Number(value), 0) : null;
+
+function calculateProduct(product, settings) {
+  const saleCny = multiply(product.sale_usd, settings.cny_per_usd);
+  const saleMxn = multiply(product.sale_usd, settings.mxn_per_usd);
+  const volume = multiply(product.length_cm, product.width_cm, product.height_cm, 0.000001);
+  const seaFirst = multiply(volume, settings.sea_per_m3);
+  const airFirst = multiply(product.weight_g, 0.001, settings.air_per_kg);
+  const commission = multiply(
+    saleCny,
+    present(product.commission_rate) ? product.commission_rate : settings.commission_rate,
+  );
+  const tax = multiply(
+    saleCny,
+    present(product.tax_rate) ? product.tax_rate : settings.tax_rate,
+  );
+  const advertising = multiply(saleCny, product.ad_rate);
+  const fees = sum(commission, tax, advertising);
+
+  const tailEstimate = estimatePaidTail(product, settings);
+  const {freightMxn, weightBand} = tailEstimate;
+
+  const freeTail = multiply(product.tail_usd, settings.cny_per_usd);
+  const paidTailUsd = tailEstimate.adoptedUsd;
+  const paidTail = multiply(paidTailUsd, settings.cny_per_usd);
+
+  const shipping = (tail) => {
+    const mode = (firstLeg) => {
+      const baseCost = sum(product.purchase_cny, firstLeg, tail);
+      const totalCost = sum(baseCost, fees);
+      const profit = present(saleCny) && present(totalCost) ? saleCny - totalCost : null;
+      return {
+        firstLeg,
+        totalCost,
+        profit,
+        margin: present(profit) && saleCny ? profit / saleCny : null,
+      };
+    };
+    return { sea: mode(seaFirst), air: mode(airFirst) };
+  };
+
+  const scenarios = { free: shipping(freeTail), paid: shipping(paidTail) };
+  const selected = product.delivery_mode === "包邮" ? scenarios.free : scenarios.paid;
+  const selectedTail = product.delivery_mode === "包邮" ? freeTail : paidTail;
+  const plannedQty = Number(product.planned_qty || 0);
+  const plan = selected[product.plan_mode === "air" ? "air" : "sea"];
+  const purchaseBudget = present(product.purchase_cny)
+    ? Number(product.purchase_cny) * plannedQty
+    : null;
+  const firstLegBudget = present(plan.firstLeg) ? plan.firstLeg * plannedQty : null;
+  const missing = [
+    ["purchase_cny", "采购价"], ["sale_usd", "售价"], ["weight_g", "重量"],
+    ["length_cm", "长"], ["width_cm", "宽"], ["height_cm", "高"], ["ad_rate", "广告费率"],
+  ].filter(([key]) => !present(product[key])).map(([, label]) => label);
+  if (product.delivery_mode === "包邮" && !present(product.tail_usd)) missing.push("包邮尾程费");
+  if (product.delivery_mode !== '包邮' && !present(paidTailUsd)) missing.push(...(tailEstimate.source==='manual'?['手动尾程费']:tailEstimate.missing));
+
+  return {
+    saleCny,
+    saleMxn,
+    volume,
+    commission,
+    tax,
+    advertising,
+    freightMxn,
+    tailEstimate,
+    weightBand,
+    tailCny: selectedTail,
+    sea: selected.sea,
+    air: selected.air,
+    scenarios,
+    missing,
+    budget: {
+      purchase: purchaseBudget,
+      firstLeg: firstLegBudget,
+      landed: present(purchaseBudget) && present(firstLegBudget) ? purchaseBudget + firstLegBudget : null,
+      revenue: present(saleCny) ? saleCny * plannedQty : null,
+      profit: present(plan.profit) ? plan.profit * plannedQty : null,
+    },
+  };
+}
+
+function inventoryStatus(product) {
+  const available = present(product.on_hand) && present(product.reserved)
+    ? Number(product.on_hand) - Number(product.reserved)
+    : null;
+  const daily = present(product.sales_30) ? Number(product.sales_30) / 30 : null;
+  const coverageDays = present(available) && daily ? available / daily : null;
+  const complete = ["on_hand", "reserved", "inbound", "sales_30", "lead_days", "safety_days"]
+    .every((key) => present(product[key]));
+  const suggestedQty = complete
+    ? Math.max(0, Math.ceil(daily * (Number(product.lead_days) + Number(product.safety_days)) - available - Number(product.inbound)))
+    : null;
+  return { available, coverageDays, suggestedQty };
+}
+
+function checkDeleteRevision(product, revision) {
+  if (!product) throw new Error("商品不存在");
+  if (Number(product.revision) !== Number(revision)) {
+    throw new Error("商品已变化，请刷新后重新确认删除");
+  }
+  return true;
+}
+;return calculateProduct})();
+const simulateProfit=(()=>{
+
+const present = value => value !== null && value !== undefined && value !== '';
+const numeric = value => present(value) && typeof value !== 'boolean' && Number.isFinite(Number(value)) ? Number(value) : null;
+const productFields = [
+  ['sale_usd', '售价', false], ['purchase_cny', '采购成本', true], ['weight_g', '重量', false],
+  ['length_cm', '长', false], ['width_cm', '宽', false], ['height_cm', '高', false],
+  ['tail_usd', '包邮尾程费', true], ['paid_tail_usd', '手动尾程费', true], ['paid_tail_mxn', '旧版手动尾程费', true], ['commission_rate', '平台佣金率', true, 1],
+  ['tax_rate', '税率', true, 1], ['ad_rate', '广告费率', true, 1],
+];
+const settingsFields = [
+  ['cny_per_usd', '人民币汇率', false], ['mxn_per_usd', '墨西哥比索汇率', false],
+  ['volume_factor', '尾程体积重系数', false], ['sea_per_m3', '海运单价', true], ['air_per_kg', '空运单价', true], ['seller_share', '卖家运费承担比例', true, 1],
+];
+
+/** Copy source values once. Effective fees become editable inputs; clearing one stays unknown. */
+function createSimulationInputs(product = {}, settings = {}) {
+  return {
+    product: { ...product, commission_rate: present(product.commission_rate) ? product.commission_rate : settings.commission_rate ?? null,
+      tax_rate: present(product.tax_rate) ? product.tax_rate : settings.tax_rate ?? null },
+    settings: { ...settings, commission_rate: null, tax_rate: null, freight_rules: structuredClone(settings.freight_rules || []) },
+  };
+}
+
+const finiteTree = value => typeof value === 'number' ? (Number.isFinite(value) ? value : null)
+  : Array.isArray(value) ? value.map(finiteTree)
+    : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, child]) => [key, finiteTree(child)])) : value;
+
+/** Lowest USD-cent price satisfying the canonical calculator, across all MXN freight bands. */
+function solvePrice(product, settings, mode, target) {
+  const fees = [product.commission_rate, product.tax_rate, product.ad_rate];
+  if (target === null || fees.some(value => value === null) || settings.cny_per_usd === null || product.purchase_cny === null || !product.delivery_mode) return null;
+  const coefficient = 1 - fees.reduce((sum, value) => sum + value, 0) - target;
+  if (coefficient < -1e-12) return null;
+  const paid = product.delivery_mode === '不包邮';
+  if (paid && settings.mxn_per_usd === null) return null;
+  const mxn = settings.mxn_per_usd;
+  const bands = paid ? [
+    { minimum: 1, accepts: sale => sale * mxn < 299 },
+    { minimum: Math.ceil(299 / mxn * 100 - 1e-9), accepts: sale => sale * mxn >= 299 && sale * mxn <= 499 },
+    { minimum: Math.floor(499 / mxn * 100 + 1e-9) + 1, accepts: sale => sale * mxn > 499 },
+  ] : [{ minimum: 1, accepts: () => true }];
+  const candidates = [];
+  for (const band of bands) {
+    // Use a price inside this band to obtain its actual fixed costs from calculateProduct.
+    let cents = Math.max(1, band.minimum);
+    if (!band.accepts(cents / 100)) cents += 1;
+    if (!band.accepts(cents / 100)) continue;
+    const sample = finiteTree(calculateProduct({ ...product, sale_usd: cents / 100 }, settings));
+    const firstLeg = sample[mode].firstLeg;
+    const tail = sample.tailCny;
+    if (firstLeg === null || tail === null) continue;
+    const fixed = product.purchase_cny + firstLeg + tail;
+    if (coefficient <= 1e-12 && fixed > 0) continue;
+    const needed = coefficient > 1e-12 ? fixed / (settings.cny_per_usd * coefficient) : 0;
+    cents = Math.max(cents, Math.ceil(needed * 100 - 1e-9));
+    if (!Number.isSafeInteger(cents)) continue;
+    // Floating point boundaries can land just short; validate the real result before accepting.
+    for (let adjustment = 0; adjustment < 2; adjustment++, cents++) {
+      const sale = cents / 100;
+      if (!band.accepts(sale)) break;
+      const result = calculateProduct({ ...product, sale_usd: sale }, settings)[mode];
+      if (Number.isFinite(result.margin) && result.margin >= target - 1e-10) { candidates.push(sale); break; }
+    }
+  }
+  return candidates.length ? Math.min(...candidates) : null;
+}
+
+function simulateProfit(inputProduct, inputSettings, targetMargin = .2) {
+  const missing = [], errors = [], warnings = [];
+  const normalize = (source, fields) => Object.fromEntries(fields.map(([key, label, allowZero, maximum]) => {
+    const raw = source[key], value = numeric(raw);
+    const applicable = key === 'paid_tail_usd' ? inputProduct.delivery_mode !== '包邮' && inputProduct.tail_fee_mode === 'manual' && !present(inputProduct.paid_tail_mxn) : key === 'paid_tail_mxn' ? inputProduct.delivery_mode !== '包邮' && inputProduct.tail_fee_mode === 'manual' && !present(inputProduct.paid_tail_usd) : key === 'tail_usd' ? inputProduct.delivery_mode === '包邮' : key === 'volume_factor' ? inputProduct.delivery_mode !== '包邮' && inputProduct.tail_fee_mode !== 'manual' : true;
+    if (value === null || value < 0 || (!allowZero && value === 0) || (maximum !== undefined && value > maximum)) {
+      if (applicable) {
+        if (present(raw)) errors.push(`${label}需填写${allowZero ? '非负' : '大于 0 的'}数字${maximum === 1 ? '，且不能超过 100%' : ''}`);
+        else missing.push(label);
+      }
+      return [key, null];
+    }
+    return [key, value];
+  }));
+  const product = { ...inputProduct, ...normalize(inputProduct, productFields) };
+  const settings = { ...inputSettings, ...normalize(inputSettings, settingsFields), commission_rate: null, tax_rate: null };
+  const rules = Array.isArray(inputSettings.freight_rules) ? inputSettings.freight_rules : [];
+  settings.freight_rules = rules.filter(row => Array.isArray(row) && numeric(row[0]) !== null && Number(row[0]) >= 0)
+    .map(row => [Number(row[0]), String(row[1] ?? ''), ...[2, 3, 4].map(index => numeric(row[index]) !== null && Number(row[index]) >= 0 ? Number(row[index]) : NaN)])
+    .sort((a, b) => a[0] - b[0]);
+  if (!['包邮', '不包邮'].includes(product.delivery_mode)) { product.delivery_mode = null; missing.push('配送方式'); }
+  const target = numeric(targetMargin);
+  const validTarget = target !== null && target >= 0 && target < 1;
+  if (!validTarget) errors.push('目标净利润率需填写 0% 至小于 100% 的数字');
+  const calculation = finiteTree(calculateProduct(product, settings));
+  if (!product.delivery_mode) {
+    calculation.tailCny = null;
+    for (const mode of ['sea', 'air']) Object.assign(calculation[mode], { totalCost: null, profit: null, margin: null });
+  }
+  if (product.delivery_mode === '不包邮' && product.tail_fee_mode !== 'manual' && calculation.freightMxn === null) missing.push('当前重量及售价对应的尾程运费档位');
+  const rates = [product.commission_rate, product.tax_rate, product.ad_rate];
+  const feeRate = rates.every(value => value !== null) ? rates.reduce((sum, value) => sum + value, 0) : null;
+  if (feeRate !== null && feeRate >= 1) warnings.push('费率合计已达到或超过 100%，有固定成本时无法保本。');
+  else if (validTarget && feeRate !== null && feeRate + target >= 1) warnings.push('目标净利润率与费率合计达到或超过 100%，有固定成本时无法达到目标。');
+  const prices = Object.fromEntries(['sea', 'air'].map(mode => [mode, {
+    breakEvenUsd: solvePrice(product, settings, mode, 0),
+    targetUsd: solvePrice(product, settings, mode, validTarget ? target : null),
+  }]));
+  return { calculation, prices, missing: [...new Set(missing)], errors, warnings, feeRate };
+}
+;return simulateProfit})();
+const fields={product:[['sale_usd','售价 / USD'],['purchase_cny','采购成本 / CNY'],['commission_rate','平台佣金率 / %'],['tax_rate','税费率 / %'],['ad_rate','广告费率 / %']],dimensions:[['weight_g','包装重量 / g'],['length_cm','长 / cm'],['width_cm','宽 / cm'],['height_cm','高 / cm']],shipping:[['delivery_mode','配送方式'],['tail_usd','卖家尾程费用 / USD']],settings:[['cny_per_usd','1 USD = 人民币 / CNY'],['mxn_per_usd','1 USD = 墨西哥比索 / MXN'],['sea_per_m3','海运单价 / CNY / m³'],['air_per_kg','空运单价 / CNY / kg']]};
+for(const [group,items] of Object.entries(fields)){document.getElementById(group).innerHTML=items.map(([k,l])=>`<label>${l}${k==='delivery_mode'?'<select id="delivery_mode"><option value="包邮">包邮</option><option value="不包邮">不包邮</option></select>':`<input id="${k}" type="number" min="0" step="any" placeholder="请输入" inputmode="decimal">`}</label>`).join('')}
+const ids=Object.values(fields).flat().map(x=>x[0]);const rates=['commission_rate','tax_rate','ad_rate'];const $=id=>document.getElementById(id);const value=id=>$(id).value===''?null:Number($(id).value);const fmt=n=>n==null||!Number.isFinite(n)?'—':'¥'+n.toFixed(2);const usd=n=>n==null?'—':'US$'+n.toFixed(2);const pct=n=>n==null?'—':(n*100).toFixed(1)+'%';
+function update(){const p=Object.fromEntries([...fields.product,...fields.dimensions].map(([id])=>[id,value(id)]));rates.forEach(k=>p[k]=p[k]===null?null:p[k]/100);Object.assign(p,{delivery_mode:$('delivery_mode').value,tail_fee_mode:'manual',tail_usd:value('tail_usd'),paid_tail_usd:value('tail_usd')});const s=Object.fromEntries(fields.settings.map(([id])=>[id,value(id)]));Object.assign(s,{volume_factor:1,seller_share:1,freight_rules:[]});const target=value('target');const r=simulateProfit(p,s,target===null?null:target/100), c=r.calculation;for(const m of ['sea','air']){$(m+'Profit').textContent=fmt(c[m].profit);$(m+'Profit').classList.toggle('bad',c[m].profit!==null&&c[m].profit<0);$(m+'Margin').textContent='利润率 '+pct(c[m].margin)}$('breakdown').innerHTML=[['销售收入',c.saleCny],['采购成本',p.purchase_cny],['海运 / 空运头程',null],['卖家尾程',c.tailCny],['平台佣金',c.commission],['税费',c.tax],['广告费',c.advertising]].map(([n,v])=>`<div class="row"><span>${n}</span><strong>${n==='海运 / 空运头程'?fmt(c.sea.firstLeg)+' / '+fmt(c.air.firstLeg):fmt(v)}</strong></div>`).join('');$('prices').innerHTML=['sea','air'].map(m=>`<div class="price"><span>${m==='sea'?'海运':'空运'} · 保本 / 目标价</span><strong>${usd(r.prices[m].breakEvenUsd)} / ${usd(r.prices[m].targetUsd)}</strong></div>`).join('');const issues=[...r.errors,...r.missing.map(x=>'待填写：'+x),...r.warnings];$('status').textContent=issues.length?issues.join('；'):'数据完整，计算结果已更新。';try{localStorage.setItem('mlmx_profit_v1',JSON.stringify(Object.fromEntries([...ids,'target'].map(id=>[id,$(id).value]))))}catch{}}
+const example={sale_usd:30,purchase_cny:45,commission_rate:16,tax_rate:8,ad_rate:5,weight_g:800,length_cm:25,width_cm:20,height_cm:10,delivery_mode:'包邮',tail_usd:4,cny_per_usd:7.2,mxn_per_usd:17,sea_per_m3:1500,air_per_kg:32,target:20};$('sample').onclick=()=>{for(const [k,v] of Object.entries(example))$(k).value=v;update()};$('clear').onclick=()=>{ids.forEach(id=>$(id).value=id==='delivery_mode'?'包邮':'');$('target').value=20;update()};document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',update));try{const saved=JSON.parse(localStorage.getItem('mlmx_profit_v1')||'{}');for(const [k,v] of Object.entries(saved))if($(k))$(k).value=v}catch{}update();
+</script></body></html>
