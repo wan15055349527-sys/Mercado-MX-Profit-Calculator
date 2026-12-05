@@ -1,0 +1,40 @@
+{
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.18.0",
+    "jsdom": "^31.0.1"
+  },
+  "name": "mercado-mx-profit-calculator",
+  "version": "1.0.0",
+  "description": "美客多墨西哥利润计算器",
+  "author": "Mercado MX Profit Calculator",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "build": {
+    "appId": "com.mercado.mxprofitcalculator",
+    "productName": "美客多利润计算器",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "index.html"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "Mercado-MX-Profit-Calculator-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "美客多利润计算器"
+    }
+  }
+}
